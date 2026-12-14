@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06070a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>البواب</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#06070a;overflow:hidden;touch-action:none;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;font-family:'Bawab',system-ui,sans-serif}
+#stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;
+  image-rendering:crisp-edges;display:block;background:#06070a}
+#ui{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hide{opacity:0!important;pointer-events:none!important}
+.fade{transition:opacity .28s linear}
+
+/* ---- dialogue ---- */
+#dlg{position:absolute;right:10px;left:10px;bottom:calc(132px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(10,12,15,.93),rgba(8,9,12,.96));
+  border:1px solid #3a4048;box-shadow:0 0 0 1px #12151a,0 8px 26px rgba(0,0,0,.7);
+  padding:11px 13px 12px;direction:rtl;text-align:right;opacity:0;transition:opacity .18s}
+#dlg.on{opacity:1}
+#dlg .who{font-weight:700;font-size:13px;color:#c8a45e;margin-bottom:5px;letter-spacing:.2px}
+#dlg .txt{font-size:16px;line-height:1.62;color:#e6e0d2;min-height:2.6em}
+#dlg .more{position:absolute;left:11px;bottom:6px;font-size:11px;color:#7d848c;opacity:0;transition:opacity .2s}
+#dlg.done .more{opacity:1;animation:blink 1.4s infinite}
+@keyframes blink{0%,60%{opacity:.85}61%,100%{opacity:.15}}
+#choices{display:none;flex-direction:column;gap:7px;margin-top:9px}
+#choices.on{display:flex}
+#choices button{font-family:inherit;font-size:15px;line-height:1.35;color:#e6e0d2;background:#171b20;
+  border:1px solid #454d56;padding:9px 12px;text-align:right;direction:rtl}
+#choices button:active{background:#232a31;border-color:#8d7440}
+
+/* ---- touch controls ---- */
+#ctl{position:absolute;inset:0;pointer-events:none}
+.pad{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;width:120px;height:120px;pointer-events:auto}
+.pad b{position:absolute;width:38px;height:38px;background:rgba(28,33,39,.62);border:1px solid rgba(120,132,142,.42);
+  display:flex;align-items:center;justify-content:center;color:#cdd3d8}
+.pad b:after{content:'';width:0;height:0;border:7px solid transparent}
+.pad b.up{left:41px;top:0}.pad b.up:after{border-bottom-color:#cdd3d8;margin-top:-12px}
+.pad b.dn{left:41px;bottom:0}.pad b.dn:after{border-top-color:#cdd3d8;margin-bottom:-12px}
+.pad b.lf{left:0;top:41px}.pad b.lf:after{border-right-color:#cdd3d8;margin-right:-10px}
+.pad b.rt{right:0;top:41px}.pad b.rt:after{border-left-color:#cdd3d8;margin-left:-10px}
+.pad b.hit{background:rgba(120,104,60,.72);border-color:rgba(200,164,94,.75)}
+#btnA{position:absolute;right:18px;bottom:calc(26px + env(safe-area-inset-bottom));width:82px;height:82px;
+  border-radius:50%;background:rgba(28,33,39,.62);border:1px solid rgba(120,132,142,.42);
+  color:#e8e0cc;font-family:inherit;font-size:15px;font-weight:700;pointer-events:auto;display:flex;
+  align-items:center;justify-content:center}
+#btnA.hit{background:rgba(120,104,60,.75);border-color:rgba(200,164,94,.8)}
+
+/* ---- paper ---- */
+#paper{position:absolute;inset:0;background:rgba(3,4,6,.9);display:flex;align-items:center;justify-content:center;
+  padding:16px;pointer-events:auto;opacity:0;transition:opacity .2s}
+#paper.on{opacity:1}
+#paper .sheet{width:100%;max-width:420px;max-height:82vh;overflow-y:auto;background:#d6cfb8;
+  color:#3a342c;padding:16px 16px 20px;direction:rtl;text-align:right;box-shadow:0 12px 40px rgba(0,0,0,.8);
+  border:1px solid #b4ac92}
+#paper h2{font-size:19px;margin-bottom:2px;font-weight:700}
+#paper .by{font-size:12px;color:#7b7160;margin-bottom:10px}
+#paper ol{list-style:none;counter-reset:r}
+#paper li{counter-increment:r;font-size:15px;line-height:1.7;margin:0 0 11px;padding-right:26px;position:relative}
+#paper li:before{content:counter(r);position:absolute;right:0;top:2px;width:19px;height:19px;
+  border:1px solid #7b7160;border-radius:50%;font-size:11px;line-height:18px;text-align:center;color:#5a5244}
+#paper .note{font-size:12.5px;color:#6a6152;border-top:1px dashed #a89f86;padding-top:9px;margin-top:4px}
+#paper .close{margin-top:14px;width:100%;font-family:inherit;font-size:15px;padding:10px;background:#3a342c;
+  color:#e8e0cc;border:0}
+
+/* ---- card / title ---- */
+#card,#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:26px;pointer-events:auto;direction:rtl;transition:opacity .6s}
+#card{background:rgba(2,3,4,.94);opacity:0;pointer-events:none}
+#card.on{opacity:1;pointer-events:auto}
+#card h1{font-size:26px;color:#d8cbb0;font-weight:700;margin-bottom:14px}
+#card p{font-size:16px;line-height:1.85;color:#b9b2a3;max-width:420px;margin-bottom:22px}
+#card button{font-family:inherit;font-size:15px;padding:12px 26px;background:#20262c;color:#e8e0cc;
+  border:1px solid #4a525a}
+#title{background:#06070a}
+#title .t1{font-size:44px;color:#e6dcc4;font-weight:700;letter-spacing:2px}
+#title .t2{font-size:14px;color:#7d848c;margin-top:10px;line-height:1.7}
+#title .go{margin-top:36px;font-size:16px;color:#c8a45e;border:1px solid #5a4c2e;padding:11px 30px}
+#title .hint{margin-top:16px;font-size:12px;color:#5c636b;line-height:1.8}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="ui">
+  <div id="dlg"><div class="who"></div><div class="txt"></div><div class="more">اضغط للتكملة</div>
+    <div id="choices"></div></div>
+  <div id="ctl">
+    <div class="pad"><b class="up" data-k="up"></b><b class="dn" data-k="down"></b>
+      <b class="lf" data-k="left"></b><b class="rt" data-k="right"></b></div>
+    <div id="btnA">تفاعل</div>
+  </div>
+  <div id="paper" class="hide"><div class="sheet">
+    <h2>قواعد ليلة البواب</h2><div class="by">بخط عم عبده</div>
+    <ol id="rules"></ol>
+    <div class="note">الورقة دي بتاعتك. متسيبهاش على المكتب لو نزلت.</div>
+    <button class="close" id="paperClose">اقفل الورقة</button>
+  </div></div>
+  <div id="card"><h1></h1><p></p><button id="again">من الأول</button></div>
+  <div id="title">
+    <div class="t1">البواب</div>
+    <div class="t2">ليلة واحدة في عمارة في وسط البلد</div>
+    <div class="go" id="startBtn">اضغط عشان تبدأ</div>
+    <div class="hint">الصوت مهم. ارفع صوت الموبايل.<br>اتحرك بالأسهم، واقف جنب أي حاجة وادوس «تفاعل».</div>
+  </div>
+</div>
+<script src="a1.js"></script>
+<script src="a2.js"></script>
+<script src="a3.js"></script>
+<script src="a4.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   البواب — v2. top-down pixel art. one night, five rules.
+   ===================================================================== */
+const A = Object.assign({ audio: Object.assign({}, window.__S1, window.__S2) }, window.__I);                       // injected at build time
+const T = 16;                               // tile size in world px
+const cv = document.getElementById('stage');
+const ctx = cv.getContext('2d');
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---------------------------------------------------------------- images */
+const IMG = {};
+function loadImg(key, src) {
+  return new Promise(res => { const im = new Image(); im.onload = () => { IMG[key] = im; res(); }; im.src = src; });
+}
+let ATLAS = null;
+
+/* ---------------------------------------------------------------- canvas */
+let S = 3, VW = 130, VH = 281;              // scale, viewport in world px
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  S = Math.max(2, Math.floor(Math.min(w / 132, h / 250)));
+  S = Math.min(S, 8);
+  VW = Math.min(Math.floor(w / S), 300);
+  VH = Math.min(Math.floor(h / S), 340);
+  cv.width = VW; cv.height = VH;
+  cv.style.width = (VW * S) + 'px';
+  cv.style.height = (VH * S) + 'px';
+  ctx.imageSmoothingEnabled = false;
+  buildVignette();
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
+let vig = null;
+function buildVignette() {
+  const c = document.createElement('canvas'); c.width = VW; c.height = VH;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.18, VW / 2, VH / 2, Math.max(VW, VH) * 0.72);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
+  g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
+  vig = c;
+}
+
+/* ---------------------------------------------------------------- audio */
+const AUD = {};
+let actx = null, master = null;
+function initAudio() {
+  if (actx) return;
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  try { initAudio2(); } catch (e) { console.warn('audio', e.message); }
+}
+function initAudio2() {
+  master = actx.createGain(); master.gain.value = 0.85; master.connect(actx.destination);
+  for (const k in A.audio) {
+    const raw = A.audio[k].indexOf(',') > 0 ? A.audio[k].split(',')[1] : A.audio[k];
+    const bin = atob(raw); const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    actx.decodeAudioData(buf.buffer, (b) => { AUD[k] = b; }, () => {});
+  }
+}
+function sfx(name, vol, rate) {
+  if (!actx || !AUD[name]) return;
+  const s = actx.createBufferSource(); s.buffer = AUD[name];
+  if (rate) s.playbackRate.value = rate;
+  const g = actx.createGain(); g.gain.value = vol == null ? 0.8 : vol;
+  s.connect(g); g.connect(master); s.start();
+  return s;
+}
+let drone = null;
+function startDrone() {
+  if (!actx || !AUD.drone || drone) return;
+  drone = actx.createBufferSource(); drone.buffer = AUD.drone; drone.loop = true;
+  const g = actx.createGain(); g.gain.value = 0.16;
+  drone.connect(g); g.connect(master); drone.start();
+}
+
+/* ---------------------------------------------------------------- input */
+const IN = { left: 0, right: 0, up: 0, down: 0, act: 0 };
+const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down' };
+let inputLocked = false;
+window.addEventListener('keydown', (e) => {
+  if (KEYMAP[e.key]) { IN[KEYMAP[e.key]] = 1; e.preventDefault(); }
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { actPressed(); e.preventDefault(); }
+  if (e.key === 'Escape') closePaper();
+});
+window.addEventListener('keyup', (e) => { if (KEYMAP[e.key]) { IN[KEYMAP[e.key]] = 0; e.preventDefault(); } });
+
+document.querySelectorAll('.pad b').forEach(b => {
+  const k = b.dataset.k;
+  const on = (e) => { e.preventDefault(); IN[k] = 1; b.classList.add('hit'); };
+  const off = (e) => { e.preventDefault(); IN[k] = 0; b.classList.remove('hit'); };
+  b.addEventListener('pointerdown', on);
+  b.addEventListener('pointerup', off);
+  b.addEventListener('pointercancel', off);
+  b.addEventListener('pointerleave', off);
+});
+const btnA = $('#btnA');
+btnA.addEventListener('pointerdown', (e) => { e.preventDefault(); btnA.classList.add('hit'); actPressed(); });
+btnA.addEventListener('pointerup', (e) => { e.preventDefault(); btnA.classList.remove('hit'); });
+btnA.addEventListener('pointercancel', () => btnA.classList.remove('hit'));
+
+function actPressed() {
+  if (mode === 'title') { startGame(); return; }
+  if (mode === 'card') return;
+  if (mode === 'paper') { closePaper(); return; }
+  if (mode === 'dialogue') { advanceDialogue(); return; }
+  if (mode === 'play') tryInteract();
+}
+
+/* ---------------------------------------------------------------- dialogue */
+const dlgEl = $('#dlg'), whoEl = dlgEl.querySelector('.who'), txtEl = dlgEl.querySelector('.txt');
+const choicesEl = $('#choices');
+let mode = 'title';
+let dq = [], dcur = null, typing = null, dResolve = null;
+
+function say(who, text) {
+  return new Promise((res) => {
+    dq.push({ who, text, res });
+    if (!dcur) nextLine();
+  });
+}
+function nextLine() {
+  dcur = dq.shift() || null;
+  if (!dcur) { dlgEl.classList.remove('on'); mode = mode === 'dialogue' ? 'play' : mode; return; }
+  mode = 'dialogue';
+  dlgEl.classList.add('on'); dlgEl.classList.remove('done');
+  whoEl.textContent = dcur.who || '';
+  whoEl.style.display = dcur.who ? 'block' : 'none';
+  txtEl.textContent = '';
+  let i = 0;
+  clearInterval(typing);
+  typing = setInterval(() => {
+    i += 1; txtEl.textContent = dcur.text.slice(0, i);
+    if (i >= dcur.text.length) { clearInterval(typing); dlgEl.classList.add('done'); }
+  }, 26);
+}
+function advanceDialogue() {
+  if (!dcur) return;
+  if (txtEl.textContent.length < dcur.text.length) {
+    clearInterval(typing); txtEl.textContent = dcur.text; dlgEl.classList.add('done'); return;
+  }
+  const r = dcur.res; dcur = null;
+  dlgEl.classList.remove('done');
+  r && r();
+  nextLine();
+}
+function clearDialogue() {
+  dq.length = 0; dcur = null; clearInterval(typing);
+  dlgEl.classList.remove('on', 'done'); choicesEl.classList.remove('on');
+}
+function choose(opts) {                        // opts: [{label, value}]
+  return new Promise((res) => {
+    choicesEl.innerHTML = '';
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = o.label;
+      b.onclick = () => { choicesEl.classList.remove('on'); choicesEl.innerHTML = ''; res(o.value); };
+      choicesEl.appendChild(b);
+    });
+    choicesEl.classList.add('on');
+  });
+}
+
+/* ---------------------------------------------------------------- paper */
+const RULES = [
+  'بعد نص الليل، لو حد خبط على الباب: اطفي اللمبة، واقعد ساكت في الضلمة. الخبط بيقف أول ما ميشوفش نور تحت الباب. متفتحش، ومتبصش من العين السحرية، ومتردش عليه.',
+  'الأسانسير مش بيفضل مفتوح. لو لقيته واقف على الأرضي وبابه مفتوح، اقفله بإيدك، ومتبصش جوه.',
+  'اللمبة الحمرة اللي فوق الباب عمرها ما بتنوّر لوحدها. لو نوّرت، فيه حد مستني على السلم. اقعد مكانك.',
+  'أي حد يقولك «أنا ساكن هنا» بعد نص الليل، اسأله: الدور الكام، والشقة على إيد إيه. الساكن الحقيقي بيجاوب على طول. اللي بيقف يفكر، اقفل الباب.',
+  'متطلعش السلم قبل ما النور يرجع أبيض. الفجر هنا بييجي متأخر، فمتخدش الساعة على طولها.'
+];
+function openPaper() {
+  const ol = $('#rules');
+  if (!ol.childElementCount) RULES.forEach(r => { const li = document.createElement('li'); li.textContent = r; ol.appendChild(li); });
+  mode = 'paper'; $('#paper').classList.remove('hide'); $('#paper').classList.add('on');
+  sfx('paper', 0.7);
+}
+function closePaper() {
+  if (mode !== 'paper') return;
+  $('#paper').classList.remove('on'); $('#paper').classList.add('hide');
+  mode = 'play';
+}
+$('#paperClose').onclick = closePaper;
+$('#paper').addEventListener('click', (e) => { if (e.target.id === 'paper') closePaper(); });
+
+/* =====================================================================
+   the building
+   ===================================================================== */
+function buildRoom(spec) {
+  const { w, h, floor = 'floor', pt = 1, pb = 1, pl = 1, pr = 1 } = spec;
+  const g = [];
+  for (let y = 0; y < h; y++) {
+    const row = [];
+    for (let x = 0; x < w; x++) {
+      const wall = x < pl || y < pt || x >= w - pr || y >= h - pb;
+      row.push(wall ? '#' : (floor === 'stone' ? ',' : '.'));
+    }
+    g.push(row);
+  }
+  const r = { ...spec, g, w, h, pt, pb, pl, pr, floor };
+  r.doors.forEach(d => {
+    if (d.side === 'top') for (let i = 0; i < d.span; i++) g[0][d.at + i] = 'D';
+    if (d.side === 'bottom') for (let i = 0; i < d.span; i++) g[h - 1][d.at + i] = 'D';
+    if (d.side === 'left') for (let i = 0; i < d.span; i++) g[d.at + i][0] = 'D';
+    if (d.side === 'right') for (let i = 0; i < d.span; i++) g[d.at + i][w - 1] = 'D';
+  });
+  (spec.stairs || []).forEach(s => {
+    for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) g[y][x] = '=';
+  });
+  return r;
+}
+
+const ROOMS = {
+  lobby: buildRoom({
+    name: 'اللوبي', w: 30, h: 18, pb: 2,
+    doors: [
+      { id: 'stairUp', side: 'top', at: 3, span: 2, to: 'stairs', toId: 'stairDown' },
+      { id: 'roomDoor', side: 'top', at: 24, span: 2, to: 'room', toId: 'roomIn' },
+      { id: 'street', side: 'bottom', at: 13, span: 2, to: null },
+      { id: 'liftDoor', side: 'top', at: 20, span: 2, to: null }
+    ],
+    props: [
+      { k: 'desk', x: 56, y: 194, solid: 1 },
+      { k: 'chair', x: 74, y: 176 },
+      { k: 'lamp_on', x: 86, y: 186, id: 'lamp' },
+      { k: 'paper', x: 62, y: 188, id: 'paper' },
+      { k: 'clock', x: 196, y: 2, id: 'clock' },
+      { k: 'window', x: 150, y: 2 },
+      { k: 'poster', x: 3, y: 120 },
+      { k: 'lift_closed', x: 316, y: 0, id: 'lift' },
+      { k: 'plant', x: 430, y: 244, solid: 1 },
+      { k: 'bucket', x: 400, y: 150 }
+    ]
+  }),
+  room: buildRoom({
+    name: 'أوضة البواب', w: 18, h: 18,
+    doors: [{ id: 'roomIn', side: 'bottom', at: 8, span: 2, to: 'lobby', toId: 'roomDoor' }],
+    props: [
+      { k: 'bed', x: 40, y: 56, solid: 1 },
+      { k: 'table', x: 196, y: 92, solid: 1 },
+      { k: 'radio', x: 202, y: 84, id: 'radio' },
+      { k: 'window', x: 124, y: 2 },
+      { k: 'poster', x: 244, y: 40 },
+      { k: 'chair', x: 188, y: 120 },
+      { k: 'bucket', x: 56, y: 232 }
+    ]
+  }),
+  stairs: buildRoom({
+    name: 'السلم', w: 14, h: 18, floor: 'stone',
+    doors: [
+      { id: 'stairDown', side: 'bottom', at: 6, span: 2, to: 'lobby', toId: 'stairUp' },
+      { id: 'stairUp1', side: 'top', at: 6, span: 2, to: 'floor1', toId: 'stairDown1' }
+    ],
+    stairs: [{ x: 3, y: 4, w: 8, h: 10 }],
+    props: []
+  }),
+  floor1: buildRoom({
+    name: 'الدور الأول', w: 38, h: 18,
+    doors: [
+      { id: 'stairDown1', side: 'bottom', at: 19, span: 2, to: 'stairs', toId: 'stairUp1' },
+      { id: 'f1', side: 'top', at: 5, span: 2, to: null },
+      { id: 'f2', side: 'top', at: 15, span: 2, to: null },
+      { id: 'f3', side: 'top', at: 25, span: 2, to: 'flat3', toId: 'flatIn' }
+    ],
+    props: [
+      { k: 'window', x: 520, y: 2 },
+      { k: 'bike', x: 110, y: 214, solid: 1 },
+      { k: 'plant', x: 340, y: 246, solid: 1 },
+      { k: 'broom', x: 456, y: 210 },
+      { k: 'bucket', x: 180, y: 248 },
+      { k: 'poster', x: 3, y: 140 }
+    ]
+  }),
+  flat3: buildRoom({
+    name: 'شقة ٣', w: 18, h: 18,
+    doors: [{ id: 'flatIn', side: 'bottom', at: 8, span: 2, to: 'floor1', toId: 'f3' }],
+    props: [
+      { k: 'chair', x: 136, y: 128 },
+      { k: 'window', x: 124, y: 2 },
+      { k: 'bucket', x: 60, y: 220 }
+    ]
+  })
+};
+
+/* ---------------------------------------------------------------- state */
+const P = { x: 224, y: 210, dir: 'down', anim: 0, frame: 0, room: 'lobby' };
+const cam = { x: 0, y: 0 };
+let room = ROOMS.lobby;
+let lampOn = true, liftOpen = false, redLit = false, stairLit = 'yellow', streetOpen = false;
+let clockMin = -20;                            // minutes after midnight
+let nightT = 0, gameTime = 0;
+const FLOOR_Y = 200;                           // where the lobby floor sits
+
+function setRoom(id, doorId) {
+  room = ROOMS[id]; P.room = id;
+  const d = room.doors.find(d => d.id === doorId) || room.doors[0];
+  const cx = (d.at + d.span / 2) * T;
+  if (d.side === 'top') { P.x = cx; P.y = room.pt * T + 22; P.dir = 'down'; }
+  if (d.side === 'bottom') { P.x = cx; P.y = (room.h - room.pb) * T - 6; P.dir = 'up'; }
+  updateCam(true);
+}
+function updateCam(snap) {
+  const rw = room.w * T, rh = room.h * T;
+  const tx = rw <= VW ? (rw - VW) / 2 : clamp(P.x - VW / 2, 0, rw - VW);
+  const ty = rh <= VH ? (rh - VH) / 2 : clamp(P.y - VH / 2 - 10, 0, rh - VH);
+  if (snap) { cam.x = tx; cam.y = ty; return; }
+  cam.x += (tx - cam.x) * 0.22; cam.y += (ty - cam.y) * 0.22;
+}
+
+/* ---------------------------------------------------------------- collision */
+function solidAt(x, y) {
+  const tx = Math.floor(x / T), ty = Math.floor(y / T);
+  if (tx < 0 || ty < 0 || tx >= room.w || ty >= room.h) return true;
+  return room.g[ty][tx] === '#';
+}
+function propSolid(px, py) {
+  for (const p of room.props) {
+    if (!p.solid) continue;
+    const r = ATLAS.props[p.k];
+    if (px >= p.x && px <= p.x + r[2] && py >= p.y && py <= p.y + r[3]) return true;
+  }
+  return false;
+}
+function blocked(x, y) {
+  const hw = 5, hh = 4;
+  for (const [dx, dy] of [[-hw, -hh], [hw, -hh], [-hw, -1], [hw, -1]]) {
+    if (solidAt(x + dx, y + dy)) return true;
+    if (propSolid(x + dx, y + dy)) return true;
+  }
+  return false;
+}
+
+/* ---------------------------------------------------------------- render */
+function tileFor(x, y) {
+  const top = y < room.pt, bot = y >= room.h - room.pb;
+  const lf = x < room.pl, rt = x >= room.w - room.pr;
+  if (top) return lf ? 'wall_tl' : rt ? 'wall_tr' : 'wall_top';
+  if (bot) return lf ? 'wall_bl' : rt ? 'wall_br' : 'wall_bot';
+  if (lf) return 'wall_l';
+  if (rt) return 'wall_r';
+  return null;
+}
+function floorTile(x, y) {
+  if (room.floor === 'stone') return 'stone0';
+  const hsh = (x * 7 + y * 13 + x * y) % 7;
+  return hsh < 4 ? 'floor' + (hsh % 4) : 'floor' + (hsh % 4);
+}
+function blit(name, x, y) {
+  const r = ATLAS.tiles[name]; if (!r) return;
+  ctx.drawImage(IMG.tiles, r[0], r[1], r[2], r[3], Math.round(x), Math.round(y), r[2], r[3]);
+}
+function prop(k, x, y) {
+  const r = ATLAS.props[k]; if (!r) return;
+  ctx.drawImage(IMG.props, r[0], r[1], r[2], r[3], Math.round(x), Math.round(y), r[2], r[3]);
+}
+
+function drawRoom() {
+  const x0 = Math.floor(cam.x / T) - 1, x1 = Math.ceil((cam.x + VW) / T) + 1;
+  const y0 = Math.floor(cam.y / T) - 1, y1 = Math.ceil((cam.y + VH) / T) + 1;
+  for (let y = Math.max(0, y0); y < Math.min(room.h, y1); y++) {
+    for (let x = Math.max(0, x0); x < Math.min(room.w, x1); x++) {
+      const ch = room.g[y][x];
+      blit(floorTile(x, y), x * T, y * T);
+      const w = tileFor(x, y);
+      if (w) blit(w, x * T, y * T);
+      if (ch === '=') blit(((x + y) % 2) ? 'tread0' : 'tread1', x * T, y * T);
+      if (ch === 'D') drawDoorway(x, y);
+    }
+  }
+  // wall contact shadow
+  const g = ctx.createLinearGradient(0, 0, 0, 26);
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  const topY = room.pt * T;
+  let lg = ctx.createLinearGradient(0, topY, 0, topY + 22);
+  lg.addColorStop(0, 'rgba(0,0,0,0.85)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(room.pl * T, topY, (room.w - room.pl - room.pr) * T, 22);
+  lg = ctx.createLinearGradient(room.pl * T, 0, room.pl * T + 20, 0);
+  lg.addColorStop(0, 'rgba(0,0,0,0.7)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(room.pl * T, topY, 20, (room.h - room.pt - room.pb) * T);
+  lg = ctx.createLinearGradient((room.w - room.pr) * T, 0, (room.w - room.pr) * T - 20, 0);
+  lg.addColorStop(0, 'rgba(0,0,0,0.7)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect((room.w - room.pr) * T - 20, topY, 20, (room.h - room.pt - room.pb) * T);
+  lg = ctx.createLinearGradient(0, (room.h - room.pb) * T, 0, (room.h - room.pb) * T - 18);
+  lg.addColorStop(0, 'rgba(0,0,0,0.6)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(room.pl * T, (room.h - room.pb) * T - 18, (room.w - room.pl - room.pr) * T, 18);
+  ctx.restore();
+  // stair rails
+  (room.stairs || []).forEach(s => {
+    const xa = s.x * T, ya = s.y * T, xb = (s.x + s.w) * T, yb = (s.y + s.h) * T;
+    ctx.fillStyle = '#6a4a32'; ctx.fillRect(xa - 2, ya, 2, yb - ya); ctx.fillRect(xb, ya, 2, yb - ya);
+    ctx.fillStyle = '#2a1e16'; ctx.fillRect(xa - 3, ya, 1, yb - ya); ctx.fillRect(xb + 2, ya, 1, yb - ya);
+  });
+}
+function drawDoorway(x, y) {
+  // the dark recess behind an opening
+  const d = room.doors.find(d => (d.side === 'top' && y === 0 && x >= d.at && x < d.at + d.span) ||
+    (d.side === 'bottom' && y === room.h - 1 && x >= d.at && x < d.at + d.span));
+  if (!d) return;
+  ctx.fillStyle = '#07080a';
+  if (d.side === 'top') ctx.fillRect(x * T, 2, T, T - 2);
+  else ctx.fillRect(x * T, y * T, T, T - 2);
+}
+
+function drawProps() {
+  const list = room.props.slice();
+  // doors as props
+  for (const d of room.doors) {
+    if (d.side === 'top') {
+      const k = d.id === 'f3' && f3Open ? 'flat_door_open' : 'flat_door';
+      list.push({ k, x: d.at * T - 1, y: -4, _y: 8 });
+    } else if (d.side === 'bottom') {
+      if (d.id === 'street') {
+        list.push({ k: streetOpen ? 'street_door2_open' : 'street_door2', x: d.at * T - 1, y: (room.h - 2) * T + 4, _y: (room.h - 1) * T });
+      } else {
+        list.push({ k: 'flat_door', x: d.at * T - 1, y: (room.h - 1) * T - 18, _y: (room.h - 1) * T + 8 });
+      }
+    }
+  }
+  if (room === ROOMS.lobby) {
+    list.push({ k: redLit ? 'bulb_on' : 'bulb_off', x: 217, y: 238, _y: 240 });
+  }
+  if (room === ROOMS.stairs) {
+    list.push({ k: 'bulb_on', x: 105, y: 34, _y: 40 });
+  }
+  const items = list.map(p => ({ p, y: p._y != null ? p._y : p.y + ATLAS.props[p.k][3] }));
+  items.push({ player: true, y: P.y });
+  if (actor && actor.room === P.room) items.push({ actor: true, y: actor.y });
+  if (thing && thing.room === P.room) items.push({ thing: true, y: thing.y });
+  items.sort((a, b) => a.y - b.y);
+  for (const it of items) {
+    if (it.p) {
+      const k = it.p.k;
+      const r0 = ATLAS.props[k];
+      if (it.p.solid) {
+        ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.ellipse(it.p.x + r0[2] / 2, it.p.y + r0[3] - 2, r0[2] / 2, 5, 0, 0, 7);
+        ctx.fill(); ctx.restore();
+      }
+      if (k === 'lamp_on' && !lampOn) prop('lamp_off', it.p.x, it.p.y);
+      else if (k === 'lift_closed' && liftOpen) prop('lift_open', it.p.x, it.p.y);
+      else prop(k, it.p.x, it.p.y);
+    } else if (it.player) drawPlayer();
+    else if (it.actor) drawPerson(actor, 4);
+    else if (it.thing) drawThing();
+  }
+}
+
+function drawPlayer() {
+  const row = { down: 0, left: 1, right: 2, up: 3 }[P.dir] * 4 + (P.frame % 4);
+  const sx = (P.frame % 4) * 16, sy = row * 24;
+  ctx.drawImage(IMG.chars, sx, sy, 16, 24, Math.round(P.x - 8), Math.round(P.y - 23), 16, 24);
+}
+function drawPerson(a, palRow) {
+  const row = palRow * 4 + { down: 0, left: 1, right: 2, up: 3 }[a.dir] * 4 + (a.frame % 4);
+  const sy = row * 24, sx = (a.frame % 4) * 16;
+  ctx.drawImage(IMG.chars, sx, sy, 16, 24, Math.round(a.x - 8), Math.round(a.y - 23), 16, 24);
+}
+function drawThing() {
+  ctx.save();
+  ctx.globalAlpha = thing.alpha == null ? 1 : thing.alpha;
+  ctx.drawImage(IMG.fig, Math.round(thing.x - 17), Math.round(thing.y - 74), 34, 76);
+  ctx.restore();
+}
+
+/* ---------------------------------------------------------------- light */
+let darkCv = null, darkCtx = null;
+function ensureDark() {
+  if (darkCv && darkCv.width === VW && darkCv.height === VH) return;
+  darkCv = document.createElement('canvas'); darkCv.width = VW; darkCv.height = VH;
+  darkCtx = darkCv.getContext('2d');
+}
+function lights() {
+  const L = [];
+  const px = P.x, py = P.y - 8;
+  if (P.room === 'lobby') {
+    if (lampOn) L.push({ x: 94, y: 190, r: 118, c: [255, 226, 160], a: 0.30, hard: true });
+    L.push({ x: 224, y: 252, r: 46, c: [190, 200, 220], a: lampOn ? 0.13 : 0.06 });
+    if (redLit) L.push({ x: 221, y: 242, r: 54, c: [220, 70, 50], a: 0.16 });
+    if (liftOpen) L.push({ x: 333, y: 22, r: 58, c: [240, 214, 150], a: 0.13 });
+  }
+  if (P.room === 'stairs') {
+    const c = stairLit === 'white' ? [220, 232, 255] : stairLit === 'dead' ? [0, 0, 0] : [245, 214, 140];
+    const a = stairLit === 'dead' ? 0 : stairLit === 'white' ? 0.30 : 0.22;
+    if (a) L.push({ x: 110, y: 44, r: 120, c, a });
+  }
+  if (P.room === 'floor1') {
+    L.push({ x: 532, y: 16, r: 60, c: [120, 150, 190], a: 0.07 });
+    if (f3Open) L.push({ x: 416, y: 10, r: 54, c: [150, 170, 200], a: 0.09 });
+  }
+  if (P.room === 'flat3') {
+    L.push({ x: 135, y: 14, r: 90, c: [200, 210, 235], a: 0.24 });
+  }
+  if (P.room === 'room') L.push({ x: 135, y: 16, r: 54, c: [110, 130, 170], a: 0.06 });
+  // the player carries a little of the dark with him
+  L.push({ x: px, y: py, r: 46, c: [130, 140, 160], a: 0.11, soft: true });
+  return L;
+}
+function drawLight() {
+  ensureDark();
+  const amb = (P.room === 'stairs' && stairLit === 'dead') ? 0.93 : 0.55;
+  darkCtx.globalCompositeOperation = 'source-over';
+  darkCtx.clearRect(0, 0, VW, VH);
+  darkCtx.fillStyle = 'rgba(5,6,9,' + amb + ')';
+  darkCtx.fillRect(0, 0, VW, VH);
+  const L = lights();
+  darkCtx.globalCompositeOperation = 'destination-out';
+  for (const l of L) {
+    const x = l.x - cam.x, y = l.y - cam.y;
+    if (x < -l.r || y < -l.r || x > VW + l.r || y > VH + l.r) continue;
+    const g = darkCtx.createRadialGradient(x, y, 0, x, y, l.r);
+    g.addColorStop(0, 'rgba(0,0,0,' + Math.min(1, l.a * 5.2) + ')');
+    g.addColorStop(0.45, 'rgba(0,0,0,' + Math.min(1, l.a * 2.1) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    darkCtx.fillStyle = g; darkCtx.beginPath(); darkCtx.arc(x, y, l.r, 0, 7); darkCtx.fill();
+  }
+  ctx.drawImage(darkCv, 0, 0);
+  // warm pass
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of L) {
+    const x = l.x - cam.x, y = l.y - cam.y;
+    if (x < -l.r || y < -l.r || x > VW + l.r || y > VH + l.r) continue;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, l.r);
+    g.addColorStop(0, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',' + (l.a * 0.55) + ')');
+    g.addColorStop(1, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, l.r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------------------------------------------------------------- clock */
+function drawClockHands() {
+  const cx = 196 + 13, cy = 2 + 13;
+  const mins = clockMin;
+  const hAng = ((mins / 60) % 12) * Math.PI / 6 - Math.PI / 2;
+  const mAng = ((mins % 60 + 60) % 60) * Math.PI / 30 - Math.PI / 2;
+  ctx.strokeStyle = '#4a443a'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hAng) * 6, cy + Math.sin(hAng) * 6); ctx.stroke();
+  ctx.strokeStyle = '#3a352d';
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(mAng) * 9, cy + Math.sin(mAng) * 9); ctx.stroke();
+}
+
+/* ---------------------------------------------------------------- actors */
+let actor = null, thing = null, f3Open = false;
+let sawFloor1 = false, sawPaper = false, hasLampOff = false;
+let flash = 0, fadeA = 0;
+
+/* ---------------------------------------------------------------- interactions */
+function interactables() {
+  const L = [];
+  if (P.room === 'lobby') {
+    L.push({ id: 'lamp', x: 94, y: 212, r: 30 });
+    L.push({ id: 'paper', x: 69, y: 212, r: 30 });
+    L.push({ id: 'street', x: 224, y: 250, r: 34 });
+    L.push({ id: 'lift', x: 333, y: 26, r: 30 });
+    L.push({ id: 'clock', x: 209, y: 22, r: 26 });
+  }
+  if (P.room === 'room') L.push({ id: 'radio', x: 209, y: 112, r: 28 });
+  if (P.room === 'floor1') {
+    L.push({ id: 'f1', x: 96, y: 18, r: 26 });
+    L.push({ id: 'f2', x: 256, y: 18, r: 26 });
+    L.push({ id: 'f3', x: 416, y: 18, r: 26 });
+  }
+  return L;
+}
+function nearest() {
+  let best = null, bd = 1e9;
+  for (const it of interactables()) {
+    const d = Math.hypot(it.x - P.x, it.y - P.y);
+    if (d < it.r && d < bd) { bd = d; best = it; }
+  }
+  return best;
+}
+function tryInteract() {
+  const it = nearest();
+  if (!it) return;
+  if (it.id === 'lamp') {
+    lampOn = !lampOn; hasLampOff = hasLampOff || !lampOn;
+    sfx('lamp', 0.9);
+  } else if (it.id === 'paper') { sawPaper = true; openPaper(); }
+  else if (it.id === 'clock') { sfx('tick', 0.5); }
+  else if (it.id === 'radio') { sfx('buzz', 0.4); }
+  else if (it.id === 'street') onStreet();
+  else if (it.id === 'lift') onLift();
+  else if (it.id === 'f1' || it.id === 'f2') sfx('knock1', 0.5);
+  else if (it.id === 'f3') {
+    if (f3Open) { setRoom('flat3', 'flatIn'); sfx('creak', 0.6); }
+    else sfx('knock1', 0.5);
+  }
+}
+let onStreet = () => {}, onLift = () => {}, onLiftStep = () => {};
+
+/* ---------------------------------------------------------------- movement + loop */
+function passable(d) {
+  if (!d) return false;
+  if (d.to) return true;
+  if (d.id === 'liftDoor') return liftOpen;
+  if (d.id === 'street') return streetOpen;
+  return false;
+}
+function doorAt(tx, ty) {
+  return room.doors.find(d => {
+    if (d.side === 'top' && ty === 0) return tx >= d.at && tx < d.at + d.span;
+    if (d.side === 'bottom' && ty === room.h - 1) return tx >= d.at && tx < d.at + d.span;
+    return false;
+  });
+}
+function checkDoors() {
+  const tx = Math.floor(P.x / T), ty = Math.floor(P.y / T);
+  const d = doorAt(tx, ty);
+  if (!d) return;
+  if (d.side === 'top' && P.y < 12 && d.to) { travel(d); return; }
+  if (d.side === 'bottom' && P.y > (room.h - 1) * T + 4 && d.to) { travel(d); return; }
+  if (d.id === 'liftDoor' && liftOpen && P.y < 12) onLiftStep();
+}
+function travel(d) {
+  sfx('door', 0.55);
+  const from = P.room;
+  setRoom(d.to, d.toId);
+  if (d.to === 'stairs') stairsFromBottom = (from === 'lobby');
+  if (d.to === 'floor1') sawFloor1 = true;
+  fadeIn(0.35);
+}
+let fadeT = 0;
+function fadeIn(t) { fadeT = t; }
+function update(dt) {
+  gameTime += dt;
+  const canMove = (mode === 'play');
+  let dx = 0, dy = 0;
+  if (canMove) {
+    dx = (IN.right ? 1 : 0) - (IN.left ? 1 : 0);
+    dy = (IN.down ? 1 : 0) - (IN.up ? 1 : 0);
+  }
+  if (dx || dy) {
+    if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+    const sp = 56 * dt;
+    if (!blocked(P.x + dx * sp, P.y)) P.x += dx * sp;
+    if (!blocked(P.x, P.y + dy * sp)) P.y += dy * sp;
+    P.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    P.anim += dt * 8;
+    P.frame = 1 + (Math.floor(P.anim) % 3 === 0 ? 0 : Math.floor(P.anim) % 3);
+    if (P.frame > 3) P.frame = 1;
+  } else { P.anim = 0; P.frame = 0; }
+  checkDoors();
+  if (mode === 'play' && clockMin < 0) clockMin = Math.min(0, clockMin + dt * 0.9);
+  updateCam(false);
+  if (fadeT > 0) fadeT = Math.max(0, fadeT - dt);
+  if (flash > 0) flash = Math.max(0, flash - dt * 2);
+  if (P.room === 'flat3' && f3Open && mode === 'play' && !endingDone) { endingDone = true; finale(); }
+  // interact hint
+  const n = nearest();
+  btnA.classList.toggle('hit', !!n && mode === 'play');
+}
+let endingDone = false, introDone = false;
+
+function render() {
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#06070a'; ctx.fillRect(0, 0, VW, VH);
+  ctx.save();
+  ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+  drawRoom();
+  drawProps();
+  if (P.room === 'lobby') drawClockHands();
+  ctx.restore();
+  drawLight();
+  if (vig) ctx.drawImage(vig, 0, 0);
+  if (fadeT > 0) { ctx.fillStyle = 'rgba(4,5,7,' + Math.min(1, fadeT * 3) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  if (flash > 0) { ctx.fillStyle = 'rgba(255,240,210,' + flash * 0.5 + ')'; ctx.fillRect(0, 0, VW, VH); }
+}
+let last = 0, paused = false;
+function loop(ts) {
+  let dt = Math.min(0.06, (ts - last) / 1000 || 0); last = ts;
+  if (window.__fast) dt *= 8;
+  if (!paused) update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* ---------------------------------------------------------------- helpers */
+let gen = 0;
+function waitUntil(cond, tmo) {
+  const g = gen, t0 = performance.now();
+  return new Promise(res => {
+    const iv = setInterval(() => {
+      if (gen !== g) { clearInterval(iv); res(false); return; }
+      if (cond()) { clearInterval(iv); res(true); return; }
+      if (tmo && performance.now() - t0 > tmo * 1000) { clearInterval(iv); res(false); }
+    }, 90);
+  });
+}
+function line(who, text) { return say(who, text); }
+const W = (s) => sleep(s * 1000 * (window.__fast ? 0.12 : 1));
+
+/* ---------------------------------------------------------------- endings */
+const DEATH = {
+  rule1: { t: 'اللمبة فضلت نوّرة.', b: 'الخبط بيقف أول ما ميشوفش نور تحت الباب. إنت كنت النور.' },
+  rule1b: { t: 'قربت من الباب.', b: 'الخبط وقف. وبعدها سمعت حاجة بتقف على البلاط برة، مستنية إنك تقرب تاني.' },
+  rule2: { t: 'بصيت جوه الأسانسير.', b: 'مفيش حد. بس سقف الكابينة مفتوح، والسلم بتاع الصيانة بينزل من فوق. والسلم ده مش رايح للسطح.' },
+  rule3: { t: 'قربت من الباب.', b: 'اللمبة الحمرة نورت، وإنت مشيت ناحيتها. اللي كان مستني على السلم عرف إنك لوحدك.' },
+  rule4: { t: 'فتحت للصوت.', b: 'النور اللي طلع من الأوضة كان أول حاجة شافتها.' },
+  rule5: { t: 'طلعت السلم والنور لسه أصفر.', b: 'الفجر هنا بييجي متأخر. والسلم مش مستني.' }
+};
+function die(kind) {
+  gen++;
+  clearDialogue();
+  mode = 'cut';
+  const d = DEATH[kind] || DEATH.rule1;
+  paused = false;
+  setTimeout(() => showCard(d.t, d.b), 900);
+}
+function showCard(t, b) {
+  mode = 'card';
+  $('#card h1').textContent = t;
+  $('#card p').textContent = b;
+  $('#card').classList.add('on');
+  $('#dlg').classList.remove('on');
+}
+$('#again').onclick = () => location.reload();
+
+/* ---------------------------------------------------------------- the night */
+async function intro(g) {
+  actor = { x: 150, y: 196, dir: 'down', frame: 0, room: 'lobby' };
+  mode = 'dialogue';
+  await line('عم عبده', 'أهلاً يا ابني. اقعد.');
+  if (g !== gen) return;
+  await line('عم عبده', 'أنا لازم أنزل دلوقتي. بنتي في المستشفى، ومش عارف أرجع إمتى.');
+  if (g !== gen) return;
+  await line('عم عبده', 'ليلة واحدة. والله ليلة واحدة، وأنا مش هطلب منك تاني.');
+  if (g !== gen) return;
+  await line('عم عبده', 'الورقة على المكتب. خمس قواعد. اقراها قبل نص الليل.');
+  if (g !== gen) return;
+  await line('عم عبده', 'اطلع شوف الدور الأول والسلم دلوقتي، وإنت لسه مسموح لك. بعد نص الليل، الورقة هي اللي بتمشي.');
+  if (g !== gen) return;
+  await line('عم عبده', 'أنا هقفل الباب ورايا. إنت من جوة، اقفله بالمفتاح.');
+  if (g !== gen) return;
+  // he walks to the street door and out
+  sfx('door', 0.5);
+  for (let i = 0; i < 70; i++) {
+    actor.x += (224 - actor.x) * 0.06; actor.y += (248 - actor.y) * 0.06;
+    actor.frame = 1 + (i % 3); actor.dir = 'down';
+    await W(0.02);
+  }
+  actor = null;
+  streetOpen = true; sfx('key', 0.6); await W(0.6); streetOpen = false;
+  sfx('door', 0.7); await W(0.4);
+  await line('', 'الباب اتقفل. المفتاح لفّ مرة واحدة. والخطوات فضلت تنزل.');
+  if (g !== gen) return;
+  await W(1.2);
+  await line('', 'الساعة 11:40. الورقة على المكتب.');
+  introDone = true;
+}
+
+let doorVoice = false, doorAnswer = null, stairsFromBottom = false, started = false;
+let hintT = null;
+function hint(text) {
+  if (mode !== 'play') return;
+  dlgEl.classList.add('on'); whoEl.style.display = 'none'; txtEl.textContent = text;
+  dlgEl.classList.remove('done');
+  clearTimeout(hintT);
+  hintT = setTimeout(() => { if (mode === 'play') dlgEl.classList.remove('on'); }, 4200);
+}
+
+async function midnight(g) {
+  clockMin = -2;
+  await line('', 'الساعة بقت 11:58.');
+  if (g !== gen) return;
+  clockMin = 0; sfx('chime', 0.8);
+  await line('', 'الساعة بقت اتناشر.');
+  if (g !== gen) return;
+  await W(1.2); sfx('knock3', 0.95);
+  await line('', 'خبط.');
+  if (g !== gen) return;
+  const t0 = gameTime; let lastK = gameTime, hinted = false;
+  while (gameTime - t0 < 15) {
+    await W(0.12); if (g !== gen) return;
+    if (gameTime - lastK > 2.6) { lastK = gameTime; sfx('knock3', 0.75, 0.94 + Math.random() * 0.1); }
+    if (Math.hypot(P.x - 224, P.y - 250) < 48) { die('rule1b'); return; }
+    if (lampOn && !hinted && gameTime - t0 > 4.5) { hinted = true; hint('اللمبة على المكتب.'); }
+  }
+  if (lampOn) { die('rule1'); return; }
+  sfx('knock1', 0.7);
+  await line('', 'وقف.');
+  if (g !== gen) return;
+  await W(0.8);
+  await line('', 'بعد شوية، حاجة زحفت على البلاط برة الباب. وبعدت.');
+}
+
+async function redBulb(g) {
+  await W(5);
+  if (g !== gen) return;
+  redLit = true; sfx('hum', 0.4);
+  await line('', 'اللمبة الحمرة اللي فوق الباب نورت.');
+  if (g !== gen) return;
+  const t0 = gameTime;
+  while (gameTime - t0 < 16) {
+    await W(0.12); if (g !== gen) return;
+    if (Math.hypot(P.x - 224, P.y - 250) < 54) { die('rule3'); return; }
+  }
+  redLit = false; sfx('lamp', 0.3);
+  await line('', 'طفت لوحدها. زي ما نورت.');
+}
+
+async function liftBeat(g) {
+  await W(4);
+  if (g !== gen) return;
+  liftOpen = true; sfx('liftding', 0.85);
+  await line('', 'الأسانسير نزل لوحده. بابه فتح.');
+  if (g !== gen) return;
+  let closed = false;
+  onLift = () => {
+    if (liftOpen) { liftOpen = false; closed = true; sfx('liftgate', 0.75); say('', 'قفلته بإيدي. زي ما الورقة قالت.'); }
+    else say('', 'الأسانسير مقفول.');
+  };
+  const t0 = gameTime;
+  while (gameTime - t0 < 22 && !closed) { await W(0.15); if (g !== gen) return; }
+  onLift = () => {};
+  if (!closed) {
+    liftOpen = false; sfx('liftgate', 0.5);
+    await line('', 'قفل لوحده. الورقة قالت إنه مش بيفضل مفتوح. ما قالتش إنه بيفتح لوحده.');
+  }
+}
+
+async function voiceDoor(g) {
+  await W(5);
+  if (g !== gen) return;
+  sfx('knock3soft', 0.85);
+  await line('', 'خبط تاني. أخف المرة دي.');
+  if (g !== gen) return;
+  await line('من ورا الباب', 'يا عم... يا عم البواب...');
+  if (g !== gen) return;
+  await line('من ورا الباب', 'أنا ساكنة هنا. الدور التالت، شقة تسعة. جوزي ورايا. أنا تعبانة، افتحلي.');
+  if (g !== gen) return;
+  doorVoice = true;
+  onStreet = async () => {
+    if (!doorVoice) { say('', 'الباب مقفول. مش هتفتحه.'); return; }
+    const c = await choose([
+      { label: 'تسألها: الدور الكام، والشقة على إيد إيه؟', value: 'ask' },
+      { label: 'تفتح الباب', value: 'open' }
+    ]);
+    doorAnswer = c; doorVoice = false;
+  };
+  await waitUntil(() => doorAnswer !== null, 34);
+  onStreet = () => { say('', 'الباب مقفول. مش هتفتحه.'); };
+  if (g !== gen) return;
+  if (doorAnswer === 'open') { die('rule4'); return; }
+  if (doorAnswer === 'ask') {
+    await line('', '«الدور الكام؟»');
+    if (g !== gen) return;
+    await line('من ورا الباب', 'التالت. شقة تسعة. جوزي ورايا.');
+    if (g !== gen) return;
+    await line('', 'جاوبت على طول. زي ما الورقة قالت.');
+    if (g !== gen) return;
+    await line('', 'بس هي قالت شقة تسعة قبل ما تسألها.');
+    if (g !== gen) return;
+    await line('', 'ومفيش صوت تاني.');
+  } else {
+    sfx('slide', 0.6);
+    await line('', 'حاجة نزلت على الباب من برة. زي حد قعد على الأرض واستند.');
+    if (g !== gen) return;
+    await line('', 'ومفيش صوت تاني.');
+  }
+}
+
+async function stairsBeat(g) {
+  await W(5);
+  if (g !== gen) return;
+  sfx('thudfar', 0.7);
+  await line('', 'خبطة.');
+  if (g !== gen) return;
+  await W(0.9); sfx('thudfar', 0.55);
+  await line('', 'بس الصوت جاي من جوه. من السلم.');
+  if (g !== gen) return;
+  await line('من فوق', 'يا عم البواب... أنا تعبانة...');
+  if (g !== gen) return;
+  await line('', 'الصوت جاي من فوق. والنور في السلم لسه أصفر.');
+  if (g !== gen) return;
+  const t0 = gameTime; let warned = false;
+  while (gameTime - t0 < 40) {
+    await W(0.1); if (g !== gen) return;
+    if (P.room === 'stairs' && stairsFromBottom) {
+      if (!warned && P.y < 236) { warned = true; hint('النور لسه أصفر.'); }
+      if (P.y < 150) { stairDeath(); return; }
+    }
+  }
+  await line('', 'الصوت وقف. زي ما بدأ.');
+}
+
+async function stairDeath() {
+  gen++; mode = 'cut';
+  clearDialogue();
+  stairLit = 'dead'; sfx('sting', 0.95);
+  thing = { x: 112, y: 66, room: 'stairs', alpha: 1 };
+  P.x = 112; P.dir = 'up'; P.frame = 0;
+  const target = Math.max(110, P.y - 34);
+  await new Promise((res) => {
+    let t = 0;
+    const iv = setInterval(() => {
+      t += 0.05;
+      thing.y += (target - thing.y) * 0.035;
+      if (t > 3.4) { clearInterval(iv); res(); }
+    }, 50);
+  });
+  fadeT = 1.6;
+  await W(1.7);
+  showCard(DEATH.rule5.t, DEATH.rule5.b);
+}
+
+async function dawn(g) {
+  await W(3.5);
+  if (g !== gen) return;
+  clockMin = 380; stairLit = 'white'; sfx('chime', 0.9);
+  await line('', 'النور اللي في السلم بقى أبيض.');
+  if (g !== gen) return;
+  clockMin = 405;
+  await line('', 'الساعة 6:45.');
+  if (g !== gen) return;
+  await line('', 'ساعتين ونص مش موجودين.');
+  if (g !== gen) return;
+  await line('', 'تقدر تطلع دلوقتي.');
+  if (g !== gen) return;
+  f3Open = true;
+  hint('اطلع. النور بقى أبيض.');
+}
+
+async function finale() {
+  mode = 'cut'; gen++;
+  await W(0.7);
+  await line('', 'شقة تلاتة مفتوحة. الكرسي متسند على الباب من جوه.');
+  await line('', 'وفي طين على البلاط، على شكل خطوات خارجة.');
+  await line('', 'اللي كان بيقول إنه ساكن هنا مشى.');
+  await W(0.6);
+  showCard('الليلة عدت', 'قعدت مكانك، ومفتحتش، ومبصتش، ومردتش. وطلعت السلم بعد ما النور بقى أبيض. القواعد الخمسة اشتغلت، لأنك مشيت زي ما هي مكتوبة، مش زي ما إنت فاهمها.');
+}
+
+async function night() {
+  const g = gen;
+  await intro(g); if (g !== gen) return;
+  hint('الورقة على المكتب. اقف جنبها وادوس «تفاعل».');
+  await waitUntil(() => (sawFloor1 && P.room === 'lobby') || (gameTime > 210 && P.room === 'lobby'), 0);
+  if (g !== gen) return;
+  await midnight(g); if (g !== gen) return;
+  await redBulb(g); if (g !== gen) return;
+  await liftBeat(g); if (g !== gen) return;
+  await voiceDoor(g); if (g !== gen) return;
+  await stairsBeat(g); if (g !== gen) return;
+  await dawn(g); if (g !== gen) return;
+}
+
+/* ---------------------------------------------------------------- boot */
+async function startGame() {
+  if (started) return; started = true;
+  initAudio(); startDrone(); sfx('door', 0.4);
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch (e) {}
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('portrait'); } catch (e) {}
+  const tEl = $('#title');
+  tEl.classList.add('hide');
+  setTimeout(() => { tEl.style.display = 'none'; }, 700);
+  gameTime = 0; mode = 'play';
+  night();
+}
+$('#startBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); startGame(); });
+document.body.addEventListener('pointerdown', (e) => {
+  if (mode === 'dialogue' && !e.target.closest('.pad') && e.target.id !== 'btnA') advanceDialogue();
+  if (started && actx && actx.state === 'suspended') actx.resume();
+  if (started && !document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}, { passive: true });
+
+(async function boot() {
+  resize();
+  ATLAS = {"tiles": {"floor0": [0, 0, 16, 16], "floor1": [16, 0, 16, 16], "floor2": [32, 0, 16, 16], "floor3": [48, 0, 16, 16], "stone0": [64, 0, 16, 16], "stone1": [80, 0, 16, 16], "tread0": [96, 0, 16, 16], "tread1": [112, 0, 16, 16], "wall_top": [0, 16, 16, 16], "wall_bot": [16, 16, 16, 16], "wall_l": [32, 16, 16, 16], "wall_r": [48, 16, 16, 16], "wall_tl": [64, 16, 16, 16], "wall_tr": [80, 16, 16, 16], "wall_bl": [96, 16, 16, 16], "wall_br": [112, 16, 16, 16]}, "props": {"desk": [0, 0, 48, 22], "lamp_on": [50, 0, 16, 14], "lamp_off": [68, 0, 16, 14], "paper": [86, 0, 14, 10], "clock": [102, 0, 26, 26], "street_door": [0, 27, 34, 40], "street_door_open": [36, 27, 34, 40], "street_door2": [72, 27, 34, 36], "street_door2_open": [108, 27, 34, 36], "bulb_on": [144, 27, 8, 12], "bulb_off": [0, 68, 8, 12], "lift_closed": [10, 68, 34, 38], "lift_open": [46, 68, 34, 38], "flat_door": [82, 68, 32, 34], "flat_door_open": [116, 68, 32, 34], "bed": [0, 107, 36, 50], "table": [38, 107, 24, 16], "radio": [64, 107, 14, 10], "plant": [80, 107, 16, 18], "broom": [98, 107, 8, 26], "rail": [108, 107, 6, 16], "window": [116, 107, 22, 16], "poster": [140, 107, 14, 18], "chair": [0, 158, 12, 14], "bucket": [14, 158, 12, 10], "bike": [28, 158, 34, 14]}};
+  await Promise.all([
+    loadImg('tiles', A.tiles), loadImg('props', A.props), loadImg('chars', A.chars),
+    loadImg('fig', A.fig), loadImg('grain', A.grain)
+  ]);
+  setRoom('lobby', 'stairUp');
+  P.x = 224; P.y = 200; P.dir = 'down';
+  updateCam(true);
+  requestAnimationFrame(loop);
+  window.__game = { P, ROOMS, get mode() { return mode; }, get clockMin() { return clockMin; },
+    set room(v) { setRoom(v, ROOMS[v].doors[0].id); }, get room() { return P.room; },
+    startGame, die, get lampOn() { return lampOn; }, set lampOn(v) { lampOn = v; },
+    get flags() { return { sawFloor1, sawPaper, redLit, liftOpen, f3Open, stairLit }; },
+    tp(x, y) { P.x = x; P.y = y; updateCam(true); },
+    get introDone() { return introDone; },
+    jumpStairs() { stairsBeat(gen); }, jumpDawn() { dawn(gen); } };
+})();
+
+</script>
+</body>
+</html>
