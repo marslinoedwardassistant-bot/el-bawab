@@ -333,37 +333,66 @@ function buildRoom(spec) {
 
 const ROOMS = {
   lobby: buildRoom({
-    name: 'اللوبي', w: 30, h: 18, pb: 2,
+    name: 'اللوبي', w: 30, h: 18,
     doors: [
       { id: 'stairUp', side: 'top', at: 3, span: 2, to: 'stairs', toId: 'stairDown' },
       { id: 'roomDoor', side: 'top', at: 24, span: 2, to: 'room', toId: 'roomIn' },
-      { id: 'street', side: 'bottom', at: 13, span: 2, to: null },
+      { id: 'street', side: 'top', at: 6, span: 2, to: null },
       { id: 'liftDoor', side: 'top', at: 20, span: 2, to: null }
     ],
+    decals: [
+      { t: 'wear', x: 190, y: 60, w: 70, h: 196 },
+      { t: 'wear', x: 60, y: 176, w: 210, h: 66 },
+      { t: 'wear', x: 40, y: 30, w: 60, h: 70 },
+      { t: 'dirt', x: 8, y: 8, w: 46, h: 40 },
+      { t: 'dirt', x: 424, y: 8, w: 52, h: 46 },
+      { t: 'dirt', x: 12, y: 208, w: 44, h: 46 },
+      { t: 'dirt', x: 430, y: 200, w: 44, h: 48 },
+      { t: 'crack', x: 260, y: 90, w: 22, h: 44 },
+      { t: 'crack', x: 140, y: 200, w: 18, h: 36 },
+      { t: 'threshold', x: 96, y: 14, w: 32, h: 4 },
+      { t: 'threshold', x: 48, y: 14, w: 32, h: 4 }
+    ],
     props: [
+      { k: 'rug', x: 40, y: 220 },
       { k: 'desk', x: 56, y: 194, solid: 1 },
-      { k: 'chair', x: 74, y: 176 },
-      { k: 'lamp_on', x: 86, y: 186, id: 'lamp' },
-      { k: 'paper', x: 62, y: 188, id: 'paper' },
+      { k: 'chair', x: 72, y: 176 },
+      { k: 'lamp_on', x: 88, y: 187, id: 'lamp' },
+      { k: 'paper', x: 60, y: 198, id: 'paper' },
+      { k: 'phone', x: 76, y: 198 },
+      { k: 'ashtray', x: 90, y: 202 },
+      { k: 'chair', x: 112, y: 202 },
+      { k: 'bench', x: 148, y: 24, solid: 1 },
+      { k: 'bucket', x: 24, y: 238 },
+      { k: 'mop', x: 36, y: 226 },
+      { k: 'coat', x: 2, y: 92 },
+      { k: 'mat', x: 100, y: 28 },
+      { k: 'drain', x: 150, y: 24 },
       { k: 'clock', x: 196, y: 2, id: 'clock' },
       { k: 'window', x: 150, y: 2 },
-      { k: 'poster', x: 3, y: 120 },
+      { k: 'poster', x: 3, y: 128 },
       { k: 'lift_closed', x: 316, y: 0, id: 'lift' },
-      { k: 'plant', x: 430, y: 244, solid: 1 },
-      { k: 'bucket', x: 400, y: 150 }
+      { k: 'plant', x: 430, y: 244, solid: 1 }
     ]
   }),
   room: buildRoom({
     name: 'أوضة البواب', w: 18, h: 18,
     doors: [{ id: 'roomIn', side: 'bottom', at: 8, span: 2, to: 'lobby', toId: 'roomDoor' }],
+    decals: [
+      { t: 'wear', x: 96, y: 120, w: 70, h: 120 },
+      { t: 'dirt', x: 8, y: 8, w: 40, h: 36 },
+      { t: 'crack', x: 210, y: 150, w: 16, h: 40 }
+    ],
     props: [
+      { k: 'rug', x: 88, y: 150 },
       { k: 'bed', x: 40, y: 56, solid: 1 },
       { k: 'table', x: 196, y: 92, solid: 1 },
       { k: 'radio', x: 202, y: 84, id: 'radio' },
+      { k: 'chair', x: 178, y: 116 },
       { k: 'window', x: 124, y: 2 },
       { k: 'poster', x: 244, y: 40 },
-      { k: 'chair', x: 188, y: 120 },
-      { k: 'bucket', x: 56, y: 232 }
+      { k: 'bucket', x: 56, y: 232 },
+      { k: 'coat', x: 2, y: 60 }
     ]
   }),
   stairs: buildRoom({
@@ -373,7 +402,15 @@ const ROOMS = {
       { id: 'stairUp1', side: 'top', at: 6, span: 2, to: 'floor1', toId: 'stairDown1' }
     ],
     stairs: [{ x: 3, y: 4, w: 8, h: 10 }],
-    props: []
+    decals: [
+      { t: 'wear', x: 56, y: 60, w: 104, h: 160 },
+      { t: 'dirt', x: 6, y: 6, w: 34, h: 30 },
+      { t: 'dirt', x: 186, y: 220, w: 32, h: 34 }
+    ],
+    props: [
+      { k: 'mat', x: 104, y: 240 },
+      { k: 'drain', x: 26, y: 236 }
+    ]
   }),
   floor1: buildRoom({
     name: 'الدور الأول', w: 38, h: 18,
@@ -383,22 +420,45 @@ const ROOMS = {
       { id: 'f2', side: 'top', at: 15, span: 2, to: null },
       { id: 'f3', side: 'top', at: 25, span: 2, to: 'flat3', toId: 'flatIn' }
     ],
+    decals: [
+      { t: 'wear', x: 40, y: 96, w: 530, h: 78 },
+      { t: 'wear', x: 280, y: 150, w: 70, h: 100 },
+      { t: 'dirt', x: 10, y: 8, w: 44, h: 40 },
+      { t: 'dirt', x: 552, y: 8, w: 44, h: 44 },
+      { t: 'dirt', x: 12, y: 210, w: 40, h: 44 },
+      { t: 'crack', x: 170, y: 120, w: 20, h: 40 },
+      { t: 'threshold', x: 80, y: 14, w: 32, h: 4 },
+      { t: 'threshold', x: 240, y: 14, w: 32, h: 4 },
+      { t: 'threshold', x: 400, y: 14, w: 32, h: 4 },
+      { t: 'threshold', x: 304, y: 250, w: 32, h: 5 }
+    ],
     props: [
+      { k: 'mat', x: 84, y: 22 }, { k: 'mat', x: 244, y: 22 }, { k: 'mat', x: 404, y: 22 },
+      { k: 'plate1', x: 114, y: 7 }, { k: 'plate2', x: 274, y: 7 }, { k: 'plate3', x: 434, y: 7 },
       { k: 'window', x: 520, y: 2 },
+      { k: 'bulb_warm', x: 200, y: 6 }, { k: 'bulb_warm', x: 400, y: 6 },
       { k: 'bike', x: 110, y: 214, solid: 1 },
       { k: 'plant', x: 340, y: 246, solid: 1 },
       { k: 'broom', x: 456, y: 210 },
       { k: 'bucket', x: 180, y: 248 },
+      { k: 'bench', x: 470, y: 20, solid: 1 },
       { k: 'poster', x: 3, y: 140 }
     ]
   }),
   flat3: buildRoom({
     name: 'شقة ٣', w: 18, h: 18,
     doors: [{ id: 'flatIn', side: 'bottom', at: 8, span: 2, to: 'floor1', toId: 'f3' }],
+    decals: [
+      { t: 'wear', x: 100, y: 140, w: 60, h: 100 },
+      { t: 'dirt', x: 10, y: 10, w: 50, h: 44 },
+      { t: 'dirt', x: 210, y: 12, w: 46, h: 40 },
+      { t: 'crack', x: 70, y: 100, w: 24, h: 50 }
+    ],
     props: [
       { k: 'chair', x: 136, y: 128 },
       { k: 'window', x: 124, y: 2 },
-      { k: 'bucket', x: 60, y: 220 }
+      { k: 'bucket', x: 60, y: 220 },
+      { k: 'mat', x: 104, y: 240 }
     ]
   })
 };
@@ -462,9 +522,10 @@ function tileFor(x, y) {
   return null;
 }
 function floorTile(x, y) {
-  if (room.floor === 'stone') return 'stone0';
-  const hsh = (x * 7 + y * 13 + x * y) % 7;
-  return hsh < 4 ? 'floor' + (hsh % 4) : 'floor' + (hsh % 4);
+  if (room.floor === 'stone') return (x * 5 + y * 3) % 3 ? 'stone0' : 'stone1';
+  const h = (x * 73856093 ^ y * 19349663) >>> 0;
+  const v = h % 11;
+  return 'floor' + (v < 4 ? 0 : v < 6 ? 1 : v < 8 ? 2 : v < 9 ? 3 : v < 10 ? 4 : 5);
 }
 function blit(name, x, y) {
   const r = ATLAS.tiles[name]; if (!r) return;
@@ -488,6 +549,8 @@ function drawRoom() {
       if (ch === 'D') drawDoorway(x, y);
     }
   }
+  drawDecals();
+  for (const p of room.props) if (FLOORPROPS[p.k]) prop(p.k, p.x, p.y);
   // wall contact shadow
   const g = ctx.createLinearGradient(0, 0, 0, 26);
   ctx.save();
@@ -510,12 +573,59 @@ function drawRoom() {
   ctx.fillStyle = lg;
   ctx.fillRect(room.pl * T, (room.h - room.pb) * T - 18, (room.w - room.pl - room.pr) * T, 18);
   ctx.restore();
-  // stair rails
+  // stair rails: stringer, posts, shadow at the top of the flight
   (room.stairs || []).forEach(s => {
     const xa = s.x * T, ya = s.y * T, xb = (s.x + s.w) * T, yb = (s.y + s.h) * T;
-    ctx.fillStyle = '#6a4a32'; ctx.fillRect(xa - 2, ya, 2, yb - ya); ctx.fillRect(xb, ya, 2, yb - ya);
-    ctx.fillStyle = '#2a1e16'; ctx.fillRect(xa - 3, ya, 1, yb - ya); ctx.fillRect(xb + 2, ya, 1, yb - ya);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(xa - 1, ya, xb - xa + 2, 6);
+    for (const px0 of [xa - 6, xb + 1]) {
+      ctx.fillStyle = '#8a6242'; ctx.fillRect(px0, ya - 4, 5, yb - ya + 4);
+      ctx.fillStyle = '#6a4a32'; ctx.fillRect(px0, ya - 4, 1, yb - ya + 4);
+      ctx.fillStyle = '#2a1e16'; ctx.fillRect(px0 + 4, ya - 4, 1, yb - ya + 4);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(px0 + 5, ya - 4, 2, yb - ya + 4);
+      for (let py = ya; py < yb; py += 22) {
+        ctx.fillStyle = '#966c48'; ctx.fillRect(px0, py, 5, 3);
+        ctx.fillStyle = '#3a281c'; ctx.fillRect(px0, py + 3, 5, 1);
+      }
+    }
   });
+}
+function hash2(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >> 13)) * 1274126177 | 0; return ((h ^ (h >> 16)) >>> 0) / 4294967296; }
+function drawDecals() {
+  const D = room.decals || [];
+  for (const d of D) {
+    const x0 = d.x, y0 = d.y, w = d.w, h = d.h;
+    if (d.t === 'wear') {
+      for (let y = y0; y < y0 + h; y += 2) {
+        for (let x = x0; x < x0 + w; x += 2) {
+          const e = Math.min(1, Math.min(x - x0, x0 + w - x) / 9) * Math.min(1, Math.min(y - y0, y0 + h - y) / 9);
+          if (hash2(x, y) < 0.30 * e) {
+            ctx.fillStyle = 'rgba(120,102,80,0.10)'; ctx.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+    } else if (d.t === 'dirt') {
+      for (let y = y0; y < y0 + h; y++) {
+        for (let x = x0; x < x0 + w; x++) {
+          const nx = (x - x0) / w * 2 - 1, ny = (y - y0) / h * 2 - 1;
+          const r = nx * nx + ny * ny; if (r > 1) continue;
+          if (hash2(x, y) < 0.34 * (1 - r)) { ctx.fillStyle = 'rgba(10,9,8,0.5)'; ctx.fillRect(x, y, 1, 1); }
+        }
+      }
+    } else if (d.t === 'crack') {
+      let cx = x0, cy = y0;
+      ctx.fillStyle = 'rgba(8,7,6,0.55)';
+      while (cy < y0 + h) {
+        ctx.fillRect(cx, cy, 1, 1);
+        cy += 1;
+        if (hash2(cx, cy) < 0.35) cx += hash2(cy, cx) < 0.5 ? -1 : 1;
+        cx = Math.max(x0, Math.min(x0 + w, cx));
+      }
+    } else if (d.t === 'threshold') {
+      ctx.fillStyle = '#5a5348'; ctx.fillRect(x0, y0, w, h);
+      ctx.fillStyle = '#6e6656'; ctx.fillRect(x0, y0, w, 1);
+      for (let x = x0; x < x0 + w; x += 4) { ctx.fillStyle = 'rgba(20,18,16,0.35)'; ctx.fillRect(x, y0, 1, h); }
+    }
+  }
 }
 function drawDoorway(x, y) {
   // the dark recess behind an opening
@@ -527,26 +637,29 @@ function drawDoorway(x, y) {
   else ctx.fillRect(x * T, y * T, T, T - 2);
 }
 
+const FLOORPROPS = { rug: 1, mat: 1, drain: 1, threshold: 1 };
 function drawProps() {
-  const list = room.props.slice();
+  const list = room.props.filter(p => !FLOORPROPS[p.k]);
   // doors as props
   for (const d of room.doors) {
     if (d.side === 'top') {
-      const k = d.id === 'f3' && f3Open ? 'flat_door_open' : 'flat_door';
-      list.push({ k, x: d.at * T - 1, y: -4, _y: 8 });
+      if (d.id === 'street') {
+        list.push({ k: streetOpen ? 'street_door_open' : 'street_door', x: d.at * T - 1, y: -8, _y: 10 });
+        list.push({ k: redLit ? 'bulb_on' : 'bulb_off', x: d.at * T + 13, y: -6, _y: 4 });
+      } else {
+        const k = d.id === 'f3' && f3Open ? 'flat_door_open' : 'flat_door';
+        list.push({ k, x: d.at * T - 1, y: -4, _y: 8 });
+      }
     } else if (d.side === 'bottom') {
       if (d.id === 'street') {
-        list.push({ k: streetOpen ? 'street_door2_open' : 'street_door2', x: d.at * T - 1, y: (room.h - 2) * T + 4, _y: (room.h - 1) * T });
+        list.push({ k: streetOpen ? 'street_door2_open' : (redLit ? 'street_door2_lit' : 'street_door2'), x: d.at * T - 1, y: (room.h - 2) * T + 4, _y: (room.h - 1) * T });
       } else {
         list.push({ k: 'flat_door', x: d.at * T - 1, y: (room.h - 1) * T - 18, _y: (room.h - 1) * T + 8 });
       }
     }
   }
-  if (room === ROOMS.lobby) {
-    list.push({ k: redLit ? 'bulb_on' : 'bulb_off', x: 217, y: 238, _y: 240 });
-  }
   if (room === ROOMS.stairs) {
-    list.push({ k: 'bulb_on', x: 105, y: 34, _y: 40 });
+    list.push({ k: stairLit === 'white' ? 'bulb_white' : stairLit === 'dead' ? 'bulb_off' : 'bulb_warm', x: 105, y: 34, _y: 40 });
   }
   const items = list.map(p => ({ p, y: p._y != null ? p._y : p.y + ATLAS.props[p.k][3] }));
   items.push({ player: true, y: P.y });
@@ -600,9 +713,9 @@ function lights() {
   const L = [];
   const px = P.x, py = P.y - 8;
   if (P.room === 'lobby') {
-    if (lampOn) L.push({ x: 94, y: 190, r: 118, c: [255, 226, 160], a: 0.30, hard: true });
-    L.push({ x: 224, y: 252, r: 46, c: [190, 200, 220], a: lampOn ? 0.13 : 0.06 });
-    if (redLit) L.push({ x: 221, y: 242, r: 54, c: [220, 70, 50], a: 0.16 });
+    if (lampOn) L.push({ x: 94, y: 188, r: 138, c: [255, 218, 146], a: 0.36, pool: 1 });
+    L.push({ x: 112, y: 22, r: 44, c: [170, 186, 214], a: lampOn ? 0.12 : 0.05 });
+    if (redLit) L.push({ x: 112, y: 24, r: 64, c: [210, 56, 40], a: 0.22, pool: 1 });
     if (liftOpen) L.push({ x: 333, y: 22, r: 58, c: [240, 214, 150], a: 0.13 });
   }
   if (P.room === 'stairs') {
@@ -611,7 +724,9 @@ function lights() {
     if (a) L.push({ x: 110, y: 44, r: 120, c, a });
   }
   if (P.room === 'floor1') {
-    L.push({ x: 532, y: 16, r: 60, c: [120, 150, 190], a: 0.07 });
+    L.push({ x: 204, y: 16, r: 86, c: [240, 208, 140], a: 0.15, pool: 1 });
+    L.push({ x: 404, y: 16, r: 86, c: [240, 208, 140], a: 0.15, pool: 1 });
+    L.push({ x: 532, y: 16, r: 62, c: [110, 140, 185], a: 0.08 });
     if (f3Open) L.push({ x: 416, y: 10, r: 54, c: [150, 170, 200], a: 0.09 });
   }
   if (P.room === 'flat3') {
@@ -624,7 +739,7 @@ function lights() {
 }
 function drawLight() {
   ensureDark();
-  const amb = (P.room === 'stairs' && stairLit === 'dead') ? 0.93 : 0.55;
+  const amb = (P.room === 'stairs' && stairLit === 'dead') ? 0.93 : 0.62;
   darkCtx.globalCompositeOperation = 'source-over';
   darkCtx.clearRect(0, 0, VW, VH);
   darkCtx.fillStyle = 'rgba(5,6,9,' + amb + ')';
@@ -635,8 +750,9 @@ function drawLight() {
     const x = l.x - cam.x, y = l.y - cam.y;
     if (x < -l.r || y < -l.r || x > VW + l.r || y > VH + l.r) continue;
     const g = darkCtx.createRadialGradient(x, y, 0, x, y, l.r);
-    g.addColorStop(0, 'rgba(0,0,0,' + Math.min(1, l.a * 5.2) + ')');
-    g.addColorStop(0.45, 'rgba(0,0,0,' + Math.min(1, l.a * 2.1) + ')');
+    g.addColorStop(0, 'rgba(0,0,0,' + Math.min(1, l.a * 6.4) + ')');
+    g.addColorStop(0.22, 'rgba(0,0,0,' + Math.min(1, l.a * 4.2) + ')');
+    g.addColorStop(0.55, 'rgba(0,0,0,' + Math.min(1, l.a * 1.5) + ')');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     darkCtx.fillStyle = g; darkCtx.beginPath(); darkCtx.arc(x, y, l.r, 0, 7); darkCtx.fill();
   }
@@ -648,9 +764,17 @@ function drawLight() {
     const x = l.x - cam.x, y = l.y - cam.y;
     if (x < -l.r || y < -l.r || x > VW + l.r || y > VH + l.r) continue;
     const g = ctx.createRadialGradient(x, y, 0, x, y, l.r);
-    g.addColorStop(0, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',' + (l.a * 0.55) + ')');
+    g.addColorStop(0, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',' + (l.a * 0.75) + ')');
+    g.addColorStop(0.5, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',' + (l.a * 0.28) + ')');
     g.addColorStop(1, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, l.r, 0, 7); ctx.fill();
+    if (l.pool) {                     // light pooling on the floor
+      const pg = ctx.createRadialGradient(x, y + 8, 0, x, y + 8, l.r * 0.55);
+      pg.addColorStop(0, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',' + (l.a * 0.5) + ')');
+      pg.addColorStop(1, 'rgba(' + l.c[0] + ',' + l.c[1] + ',' + l.c[2] + ',0)');
+      ctx.save(); ctx.translate(x, y + 8); ctx.scale(1, 0.55); ctx.translate(-x, -(y + 8));
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(x, y + 8, l.r * 0.55, 0, 7); ctx.fill(); ctx.restore();
+    }
   }
   ctx.restore();
 }
@@ -676,13 +800,14 @@ let flash = 0, fadeA = 0;
 function interactables() {
   const L = [];
   if (P.room === 'lobby') {
-    L.push({ id: 'lamp', x: 94, y: 212, r: 30 });
-    L.push({ id: 'paper', x: 69, y: 212, r: 30 });
-    L.push({ id: 'street', x: 224, y: 250, r: 34 });
+    L.push({ id: 'lamp', x: 96, y: 214, r: 30 });
+    L.push({ id: 'paper', x: 66, y: 214, r: 30 });
+    L.push({ id: 'street', x: 112, y: 26, r: 34 });
     L.push({ id: 'lift', x: 333, y: 26, r: 30 });
     L.push({ id: 'clock', x: 209, y: 22, r: 26 });
   }
   if (P.room === 'room') L.push({ id: 'radio', x: 209, y: 112, r: 28 });
+  if (P.room === 'floor1') L.push({ id: 'plate', x: 118, y: 30, r: 22 });
   if (P.room === 'floor1') {
     L.push({ id: 'f1', x: 96, y: 18, r: 26 });
     L.push({ id: 'f2', x: 256, y: 18, r: 26 });
@@ -863,7 +988,7 @@ async function intro(g) {
   // he walks to the street door and out
   sfx('door', 0.5);
   for (let i = 0; i < 70; i++) {
-    actor.x += (224 - actor.x) * 0.06; actor.y += (248 - actor.y) * 0.06;
+    actor.x += (112 - actor.x) * 0.06; actor.y += (34 - actor.y) * 0.06;
     actor.frame = 1 + (i % 3); actor.dir = 'down';
     await W(0.02);
   }
@@ -901,7 +1026,7 @@ async function midnight(g) {
   while (gameTime - t0 < 15) {
     await W(0.12); if (g !== gen) return;
     if (gameTime - lastK > 2.6) { lastK = gameTime; sfx('knock3', 0.75, 0.94 + Math.random() * 0.1); }
-    if (Math.hypot(P.x - 224, P.y - 250) < 48) { die('rule1b'); return; }
+    if (Math.hypot(P.x - 112, P.y - 30) < 44) { die('rule1b'); return; }
     if (lampOn && !hinted && gameTime - t0 > 4.5) { hinted = true; hint('اللمبة على المكتب.'); }
   }
   if (lampOn) { die('rule1'); return; }
@@ -921,7 +1046,7 @@ async function redBulb(g) {
   const t0 = gameTime;
   while (gameTime - t0 < 16) {
     await W(0.12); if (g !== gen) return;
-    if (Math.hypot(P.x - 224, P.y - 250) < 54) { die('rule3'); return; }
+    if (Math.hypot(P.x - 112, P.y - 30) < 50) { die('rule3'); return; }
   }
   redLit = false; sfx('lamp', 0.3);
   await line('', 'طفت لوحدها. زي ما نورت.');
@@ -1096,7 +1221,7 @@ document.body.addEventListener('pointerdown', (e) => {
 
 (async function boot() {
   resize();
-  ATLAS = {"tiles": {"floor0": [0, 0, 16, 16], "floor1": [16, 0, 16, 16], "floor2": [32, 0, 16, 16], "floor3": [48, 0, 16, 16], "stone0": [64, 0, 16, 16], "stone1": [80, 0, 16, 16], "tread0": [96, 0, 16, 16], "tread1": [112, 0, 16, 16], "wall_top": [0, 16, 16, 16], "wall_bot": [16, 16, 16, 16], "wall_l": [32, 16, 16, 16], "wall_r": [48, 16, 16, 16], "wall_tl": [64, 16, 16, 16], "wall_tr": [80, 16, 16, 16], "wall_bl": [96, 16, 16, 16], "wall_br": [112, 16, 16, 16]}, "props": {"desk": [0, 0, 48, 22], "lamp_on": [50, 0, 16, 14], "lamp_off": [68, 0, 16, 14], "paper": [86, 0, 14, 10], "clock": [102, 0, 26, 26], "street_door": [0, 27, 34, 40], "street_door_open": [36, 27, 34, 40], "street_door2": [72, 27, 34, 36], "street_door2_open": [108, 27, 34, 36], "bulb_on": [144, 27, 8, 12], "bulb_off": [0, 68, 8, 12], "lift_closed": [10, 68, 34, 38], "lift_open": [46, 68, 34, 38], "flat_door": [82, 68, 32, 34], "flat_door_open": [116, 68, 32, 34], "bed": [0, 107, 36, 50], "table": [38, 107, 24, 16], "radio": [64, 107, 14, 10], "plant": [80, 107, 16, 18], "broom": [98, 107, 8, 26], "rail": [108, 107, 6, 16], "window": [116, 107, 22, 16], "poster": [140, 107, 14, 18], "chair": [0, 158, 12, 14], "bucket": [14, 158, 12, 10], "bike": [28, 158, 34, 14]}};
+  ATLAS = {"tiles": {"floor0": [0, 0, 16, 16], "floor1": [16, 0, 16, 16], "floor2": [32, 0, 16, 16], "floor3": [48, 0, 16, 16], "floor4": [64, 0, 16, 16], "floor5": [80, 0, 16, 16], "stone0": [96, 0, 16, 16], "stone1": [112, 0, 16, 16], "tread0": [0, 16, 16, 16], "tread1": [16, 16, 16, 16], "wall_top": [32, 16, 16, 16], "wall_bot": [48, 16, 16, 16], "wall_l": [64, 16, 16, 16], "wall_r": [80, 16, 16, 16], "wall_tl": [96, 16, 16, 16], "wall_tr": [112, 16, 16, 16], "wall_bl": [0, 32, 16, 16], "wall_br": [16, 32, 16, 16]}, "props": {"desk": [0, 0, 48, 22], "phone": [50, 0, 12, 10], "bench": [64, 0, 34, 12], "rug": [100, 0, 60, 34], "mop": [0, 35, 8, 24], "ashtray": [10, 35, 8, 7], "coat": [20, 35, 10, 20], "mat": [32, 35, 24, 12], "drain": [58, 35, 16, 16], "plate1": [76, 35, 7, 7], "plate2": [85, 35, 7, 7], "plate3": [94, 35, 7, 7], "lamp_on": [103, 35, 16, 14], "lamp_off": [121, 35, 16, 14], "paper": [139, 35, 14, 10], "clock": [0, 60, 26, 26], "street_door": [28, 60, 34, 40], "street_door_open": [64, 60, 34, 40], "street_door2": [100, 60, 34, 36], "street_door2_open": [0, 101, 34, 36], "street_door2_lit": [36, 101, 34, 36], "bulb_on": [72, 101, 8, 12], "bulb_warm": [82, 101, 8, 12], "bulb_white": [92, 101, 8, 12], "bulb_off": [102, 101, 8, 12], "lift_closed": [112, 101, 34, 38], "lift_open": [0, 140, 34, 38], "flat_door": [36, 140, 32, 34], "flat_door_open": [70, 140, 32, 34], "bed": [104, 140, 36, 50], "table": [0, 191, 24, 16], "radio": [26, 191, 14, 10], "plant": [42, 191, 16, 18], "broom": [60, 191, 8, 26], "rail": [70, 191, 6, 16], "window": [78, 191, 22, 16], "poster": [102, 191, 14, 18], "chair": [118, 191, 12, 14], "bucket": [132, 191, 12, 10], "bike": [0, 218, 34, 14]}};
   await Promise.all([
     loadImg('tiles', A.tiles), loadImg('props', A.props), loadImg('chars', A.chars),
     loadImg('fig', A.fig), loadImg('grain', A.grain)
